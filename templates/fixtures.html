@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="title">Fixtures</h2>
+<div class="card">
+  <label>Gameweek</label><br>
+  <select onchange="location.href='{{ url_for('fixtures') }}?gw='+this.value">
+    {% for gw in range(1,39) %}
+      <option value="{{ gw }}" {% if gw==current_gw %}selected{% endif %}>GW {{ gw }}</option>
+    {% endfor %}
+  </select>
+</div>
+<div class="card">
+  <table class="table">
+    <thead><tr><th>Date</th><th>Home</th><th>Away</th></tr></thead>
+    <tbody>
+      {% for f in fixtures %}
+        <tr><td>{{ f['date'] }}</td><td>{{ f['home_team'] }}</td><td>{{ f['away_team'] }}</td></tr>
+      {% endfor %}
+      {% if not fixtures %}
+        <tr><td colspan="3">No fixtures yet. They auto-sync on first request; if empty, re-open the site or check server logs.</td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

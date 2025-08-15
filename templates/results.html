@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="title">Enter Results</h2>
+<div class="card">
+  <form method="post">
+    <label>Gameweek</label><br>
+    <select name="gameweek">
+      {% for gw in range(1,39) %}<option value="{{ gw }}">GW {{ gw }}</option>{% endfor %}
+    </select><br><br>
+    <label>Player,Goals (one per line)</label><br>
+    <textarea name="results" rows="8" placeholder="Erling Haaland,2
+Son Heung-min,1"></textarea><br><br>
+    <button type="submit">Save Results</button>
+  </form>
+  <p class="muted">Admin: <a href="{{ url_for('fetch_results_fpl') }}?gw=current">Import current GW</a> • <a href="{{ url_for('sync_played_fpls') }}">Sync all finished GWs</a></p>
+</div>
+{% endblock %}

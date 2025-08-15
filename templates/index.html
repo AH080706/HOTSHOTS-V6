@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="title">Leaderboard</h2>
+<div class="card">
+  <table class="table">
+    <thead><tr><th>Manager</th><th>Total Goals</th><th>Weeks Paid</th></tr></thead>
+    <tbody>
+      {% for row in leaderboard %}
+      <tr>
+        <td>{{ row['name'] }}</td>
+        <td>{{ row['total_goals'] }}</td>
+        <td>{{ row['weeks_paid'] or 0 }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="title">Submit Picks</h2>
+
+{% if is_locked %}
+  <div class="flash bad">Gameweek {{ current_gw }} is locked — picks closed after kickoff.</div>
+{% endif %}
+
+<div class="card">
+  <form method="post" id="pick-form">
+    <label>Manager</label><br>
+    <select name="manager" {% if is_locked %}disabled{% endif %}>
+      {% for m in managers %}<option value="{{ m['id'] }}" {% if selected_id==m['id'] %}selected{% endif %}>{{ m['name'] }}</option>{% endfor %}
+    </select><br><br>
+
+    <label>Gameweek</label><br>
+    <select name="gameweek" id="gw-select">
+      {% for gw in gameweeks %}<option value="{{ gw }}" {% if gw==current_gw %}selected{% endif %}>GW {{ gw }}</option>{% endfor %}
+    </select><br><br>
+
+    <label>Pick 1</label><br>
+    <input type="text" name="player1" id="p1" autocomplete="off" placeholder="Search player…" {% if is_locked %}disabled{% endif %}/><br><br>
+
+    <label>Pick 2</label><br>
+    <input type="text" name="player2" id="p2" autocomplete="off" placeholder="Search player…" {% if is_locked %}disabled{% endif %}/><br><br>
+
+    <label>Pick 3</label><br>
+    <input type="text" name="player3" id="p3" autocomplete="off" placeholder="Search player…" {% if is_locked %}disabled{% endif %}/><br><br>
+
+    <button type="submit" {% if is_locked %}disabled{% endif %}>Save Picks</button>
+  </form>
+  <p class="muted">Existing picks for this GW: {{ existing_picks|join(', ') or '—' }}</p>
+  <p class="muted">Tip: share your personalised link: <code>?m=YourName</code></p>
+</div>
+
+<script>
+async function attachPicker(inputId){
+  const el = document.getElementById(inputId);
+  if (!el || el.disabled) return;
+  const menu = document.createElement('div');
+  menu.style.position='absolute'; menu.style.background='#fff'; menu.style.border='1px solid #e5e7eb';
+  menu.style.zIndex='9999'; menu.style.borderRadius='8px'; menu.style.boxShadow='0 10px 30px rgba(0,0,0,.08)';
+  menu.style.maxHeight='220px'; menu.style.overflow='auto'; menu.style.display='none';
+  el.parentNode.style.position='relative';
+  el.parentNode.appendChild(menu);
+
+  let last = '', timer=null;
+  el.addEventListener('input', ()=>{
+    clearTimeout(timer);
+    timer=setTimeout(async ()=>{
+      const q=el.value.trim();
+      if(q===last){ return; } last=q;
+      const res = await fetch('/players.json?q='+encodeURIComponent(q));
+      if(!res.ok){ return; }
+      const data = await res.json();
+      menu.innerHTML='';
+      data.forEach(p=>{
+        const row = document.createElement('div');
+        row.style.padding='8px 10px'; row.style.cursor='pointer';
+        row.innerHTML = `${p.name} <span style="color:#6b7280">(${p.team||'—'})</span>`;
+        row.addEventListener('click', ()=>{ el.value=p.name; menu.style.display='none'; });
+        menu.appendChild(row);
+      });
+      menu.style.width = el.offsetWidth+'px';
+      menu.style.display = data.length ? 'block' : 'none';
+    }, 180);
+  });
+  document.addEventListener('click', (e)=>{ if(!menu.contains(e.target) && e.target!==el){ menu.style.display='none'; }});
+}
+['p1','p2','p3'].forEach(attachPicker);
+
+document.getElementById('gw-select').addEventListener('change', (e) => {
+  const gw = e.target.value;
+  const url = new URL(window.location.href);
+  url.searchParams.set('gw', gw);
+  window.location.href = url.toString();
+});
+</script>
+{% endblock %}

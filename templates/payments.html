@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="title">Payments</h2>
+<div class="card">
+  <form method="post">
+    <label>Gameweek</label><br>
+    <select name="gameweek">
+      {% for gw in range(1,39) %}<option value="{{ gw }}">GW {{ gw }}</option>{% endfor %}
+    </select><br><br>
+    <table class="table">
+      <thead><tr><th>Manager</th><th>Paid</th><th>QR</th></tr></thead>
+      <tbody>
+      {% for m in managers %}
+        <tr>
+          <td>{{ m['name'] }}</td>
+          <td><input type="checkbox" name="paid" value="{{ m['id'] }}"></td>
+          <td><img src="{{ url_for('static_files', filename='payment_qr.png') }}" alt="Pay QR" width="120"></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <p>Pay link: <a href="{{ payment_link }}" target="_blank">{{ payment_link }}</a></p>
+    <button type="submit">Update Payments</button>
+  </form>
+</div>
+{% endblock %}
